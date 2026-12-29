@@ -294,7 +294,7 @@ void AssetInputWidget::createComponentsBox(void)
     componentGroupBox->setContentsMargins(0,0,0,0);
     
     mainWidgetLayout = new QVBoxLayout();
-    mainWidgetLayout->setMargin(0);
+    mainWidgetLayout->setContentsMargins(0,0,0,0);
     mainWidgetLayout->setSpacing(5);
     mainWidgetLayout->setContentsMargins(10,0,0,0);
     
@@ -826,7 +826,20 @@ bool AssetInputWidget::inputAppDataFromJSON(QJsonObject &jsonObject)
 void AssetInputWidget::setFilterString(const QString& filter)
 {
     selectComponentsLineEdit->setText(filter);
-    selectComponentsLineEdit->selectComponents();
+    // The filter comes from the saved project file (setText bypasses the validator); an
+    // exception escaping the project-load slot chain would terminate the app under Qt6
+    try
+    {
+        selectComponentsLineEdit->selectComponents();
+    }
+    catch (const QString& msg)
+    {
+        this->errorMessage(msg);
+    }
+    catch (const std::exception& e)
+    {
+        this->errorMessage(QString("Error parsing the asset filter: ") + e.what());
+    }
 }
 
 
@@ -1131,20 +1144,16 @@ void AssetInputWidget::setFilterVisibility(const bool value)
 
 void AssetInputWidget::hideCRS_Selection() const
 {
-    int rowAssetPath = 0; // I don't like this .. crs row should be defined and hidden .. the inut takes a layout
-    for (int i=0; i<mainWidgetLayout->columnCount(); i++) {
-        QLayoutItem *item = mainWidgetLayout->itemAtPosition(rowAssetPath,i);
-        if (item != nullptr)
-            item->widget()->hide();
-    }
+    int rowAssetPath = 0; // Qt6: mainWidgetLayout is a QVBoxLayout (no row/col) -> hide the item at this index
+    QLayoutItem *item = mainWidgetLayout->itemAt(rowAssetPath);
+    if (item != nullptr && item->widget() != nullptr)
+        item->widget()->hide();
 }
 
 void AssetInputWidget::hideAssetFilePath() const
 {
-    int rowAssetPath = 1; // again i don't like this solution
-    for (int i=0; i<mainWidgetLayout->columnCount(); i++) {
-        QLayoutItem *item = mainWidgetLayout->itemAtPosition(rowAssetPath,i);
-        if (item != nullptr)
-            item->widget()->hide();
-    }
+    int rowAssetPath = 1; // Qt6: mainWidgetLayout is a QVBoxLayout (no row/col) -> hide the item at this index
+    QLayoutItem *item = mainWidgetLayout->itemAt(rowAssetPath);
+    if (item != nullptr && item->widget() != nullptr)
+        item->widget()->hide();
 }

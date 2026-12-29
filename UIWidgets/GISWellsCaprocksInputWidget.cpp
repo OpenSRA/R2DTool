@@ -71,7 +71,7 @@ GISWellsCaprocksInputWidget::GISWellsCaprocksInputWidget(QWidget *parent, Visual
     connect(theWellsWidget,&GISAssetInputWidget::doneLoadingComponents,this,&GISWellsCaprocksInputWidget::handleAssetsLoaded);
 
     QVBoxLayout* mainLayout = new QVBoxLayout(this);
-    mainLayout->setMargin(0);
+    mainLayout->setContentsMargins(0,0,0,0);
 
     mainLayout->addWidget(theWellsWidget);
 
@@ -206,6 +206,11 @@ bool GISWellsCaprocksInputWidget::outputToJSON(QJsonObject &rvObject)
 
     rvObject.insert("PathToCaprockShapefile",pathCaprockShp);
 
+    // Mirror the raw wells_caprocks examples: point tables use LAT/LON
+    QJsonObject siteLocParams;
+    siteLocParams.insert("Lat","LAT");
+    siteLocParams.insert("Lon","LON");
+    rvObject.insert("SiteLocationParams", siteLocParams);
 
     // rest to outputs
     return theWellsWidget->outputToJSON(rvObject);

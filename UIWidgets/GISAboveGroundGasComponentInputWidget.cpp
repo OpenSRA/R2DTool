@@ -68,7 +68,7 @@ GISAboveGroundGasComponentInputWidget::GISAboveGroundGasComponentInputWidget(QWi
     connect(theAboveGroundWidget,&GISAssetInputWidget::doneLoadingComponents,this,&GISAboveGroundGasComponentInputWidget::handleAssetsLoaded);
 
     QVBoxLayout* mainLayout = new QVBoxLayout(this);
-    mainLayout->setMargin(0);
+    mainLayout->setContentsMargins(0,0,0,0);
 
     mainLayout->addWidget(theAboveGroundWidget);
 }
@@ -93,7 +93,16 @@ bool GISAboveGroundGasComponentInputWidget::copyFiles(QString &destName)
 
 bool GISAboveGroundGasComponentInputWidget::outputToJSON(QJsonObject &rvObject)
 {
-    return theAboveGroundWidget->outputToJSON(rvObject);
+    if(!theAboveGroundWidget->outputToJSON(rvObject))
+        return false;
+
+    // Mirror examples/above_ground/shakemap_gis_input: processed point tables use LAT/LON
+    QJsonObject siteLocParams;
+    siteLocParams.insert("Lat","LAT");
+    siteLocParams.insert("Lon","LON");
+    rvObject.insert("SiteLocationParams", siteLocParams);
+
+    return true;
 }
 
 
